@@ -28,7 +28,10 @@ export const channelDescription: INodeProperties[] = [
 				value: 'get',
 				action: 'Get channel',
 				description: 'Retrieve a channel with its followers, green tick and state',
-				routing: { request: { method: 'GET', url: '/v1/channels/info' } },
+				routing: {
+					request: { method: 'GET', url: '/v1/channels/info' },
+					output: { postReceive: [{ type: 'rootProperty', properties: { property: 'channel' } }] },
+				},
 			},
 			{
 				name: 'Get Many',

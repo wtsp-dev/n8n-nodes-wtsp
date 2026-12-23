@@ -1,6 +1,6 @@
 {
     "name": "@wtsp/n8n-nodes-wtsp",
-    "version": "0.1.1",
+    "version": "0.1.2",
     "description": "n8n node for wtsp.dev: check if numbers are on WhatsApp, read their profiles and carriers, and search WhatsApp channels.",
     "license": "MIT",
     "homepage": "https://wtsp.dev",
