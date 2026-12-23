@@ -25,11 +25,13 @@ Follow n8n's [community node installation guide](https://docs.n8n.io/integration
 **Channel**
 
 - **Search**: channels matching a word, best match first.
-- **Get Top List**: the trending, popular, new, featured or recommended channels of a country.
+- **Get Many**: the trending, popular, new, featured or recommended channels of a country.
 - **Get**: one channel's name, description, followers and green tick.
 - **Get Posts**: the latest posts with media, polls and reactions.
 
-The node also works as a tool for n8n's AI Agent.
+**Get Profile**, **Get Carrier** and **Get Posts** return the most useful fields. Turn off **Simplify** to get everything, such as a business's address and opening hours.
+
+The node also works as a tool for n8n's AI Agent, where **Output** lets you choose which fields the agent sees.
 
 ## Examples
 

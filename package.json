@@ -1,6 +1,6 @@
 {
     "name": "@wtsp/n8n-nodes-wtsp",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "description": "n8n node for wtsp.dev: check if numbers are on WhatsApp, read their profiles and carriers, and search WhatsApp channels.",
     "license": "MIT",
     "homepage": "https://wtsp.dev",
@@ -19,15 +19,15 @@
         "type": "git",
         "url": "git+https://github.com/wtsp-dev/n8n-nodes-wtsp.git"
     },
-   "scripts": {
-		"build": "n8n-node build",
-		"build:watch": "tsc --watch",
-		"dev": "n8n-node dev",
-		"lint": "n8n-node lint",
+    "scripts": {
+        "build": "n8n-node build",
+        "build:watch": "tsc --watch",
+        "dev": "n8n-node dev",
+        "lint": "n8n-node lint",
         "lint:fix": "n8n-node lint --fix",
-		"release": "n8n-node release",
-		"prepublishOnly": "n8n-node prerelease"
-	},
+        "release": "n8n-node release",
+        "prepublishOnly": "n8n-node prerelease"
+    },
     "files": [
         "dist"
     ],

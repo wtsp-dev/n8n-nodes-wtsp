@@ -1,4 +1,19 @@
 import type { INodeProperties } from 'n8n-workflow';
+import { outputParameters, shapeOutput, type OutputField } from './output';
+
+const POST_FIELDS: OutputField[] = [
+	{ name: 'Post ID', value: 'id', simplified: true },
+	{ name: 'Posted At', value: 'postedAt', simplified: true },
+	{ name: 'Type', value: 'type', simplified: true },
+	{ name: 'Text', value: 'text', simplified: true },
+	{ name: 'Media Link', value: 'mediaUrl', path: 'media.url', simplified: true },
+	{ name: 'Shared Link', value: 'linkUrl', path: 'linkPreview.url', simplified: true },
+	{ name: 'Reaction Count', value: 'reactionCount', simplified: true },
+	{ name: 'Forwards', value: 'forwards', simplified: true },
+	{ name: 'Edited At', value: 'editedAt' },
+	{ name: 'Poll', value: 'poll' },
+	{ name: 'Reactions', value: 'reactions' },
+];
 
 export const channelDescription: INodeProperties[] = [
 	{
@@ -11,35 +26,40 @@ export const channelDescription: INodeProperties[] = [
 			{
 				name: 'Get',
 				value: 'get',
-				action: 'Get a channel',
-				description: 'Get a channel with its followers, green tick and state',
+				action: 'Get channel',
+				description: 'Retrieve a channel with its followers, green tick and state',
 				routing: { request: { method: 'GET', url: '/v1/channels/info' } },
 			},
 			{
-				name: 'Get Posts',
-				value: 'getPosts',
-				action: 'Get the posts of a channel',
-				description: 'Get the latest posts with media, polls, reactions and forwards',
-				routing: {
-					request: { method: 'GET', url: '/v1/channels/posts' },
-					output: { postReceive: [{ type: 'rootProperty', properties: { property: 'posts' } }] },
-				},
-			},
-			{
-				name: 'Get Top List',
-				value: 'getTop',
-				action: 'Get the top channels of a country',
-				description: 'Get the trending, popular, new, featured or recommended channels of a country',
+				name: 'Get Many',
+				value: 'getMany',
+				action: 'Get many channels',
+				description: 'Retrieve the trending, popular, new, featured or recommended channels of a country',
 				routing: {
 					request: { method: 'GET', url: '/v1/channels/top' },
 					output: { postReceive: [{ type: 'rootProperty', properties: { property: 'channels' } }] },
 				},
 			},
 			{
+				name: 'Get Posts',
+				value: 'getPosts',
+				action: 'Get channel posts',
+				description: 'Retrieve the latest posts from a channel',
+				routing: {
+					request: { method: 'GET', url: '/v1/channels/posts' },
+					output: {
+						postReceive: [
+							{ type: 'rootProperty', properties: { property: 'posts' } },
+							shapeOutput(POST_FIELDS),
+						],
+					},
+				},
+			},
+			{
 				name: 'Search',
 				value: 'search',
 				action: 'Search channels',
-				description: 'Search the WhatsApp channel directory, best match first',
+				description: 'Find channels by name, topic or brand, best match first',
 				routing: {
 					request: { method: 'GET', url: '/v1/channels/search' },
 					output: { postReceive: [{ type: 'rootProperty', properties: { property: 'channels' } }] },
@@ -51,23 +71,26 @@ export const channelDescription: INodeProperties[] = [
 	{
 		displayName: 'Channel',
 		name: 'channel',
-		type: 'string',
+		type: 'resourceLocator',
 		required: true,
-		default: '',
-		placeholder: 'e.g. https://whatsapp.com/channel/0029Va4K0PZ5a245NkngBA2M',
-		description: 'The link of the channel, the code at its end, or the channel ID',
+		default: { mode: 'url', value: '' },
+		description: 'The channel to read',
+		modes: [
+			{
+				displayName: 'By URL',
+				name: 'url',
+				type: 'string',
+				placeholder: 'e.g. https://whatsapp.com/channel/0029Va4K0PZ5a245NkngBA2M',
+			},
+			{
+				displayName: 'By ID',
+				name: 'id',
+				type: 'string',
+				placeholder: 'e.g. 120363144038483540@newsletter',
+			},
+		],
 		displayOptions: { show: { resource: ['channel'], operation: ['get', 'getPosts'] } },
 		routing: { send: { type: 'query', property: 'channel' } },
-	},
-	{
-		displayName: 'Limit',
-		name: 'limit',
-		type: 'number',
-		typeOptions: { minValue: 1, maxValue: 300 },
-		default: 50,
-		description: 'Max number of results to return',
-		displayOptions: { show: { resource: ['channel'], operation: ['getPosts'] } },
-		routing: { send: { type: 'query', property: 'count' } },
 	},
 	{
 		displayName: 'Search Term',
@@ -88,7 +111,7 @@ export const channelDescription: INodeProperties[] = [
 		default: '',
 		placeholder: 'e.g. US',
 		description: 'The two-letter code of the country',
-		displayOptions: { show: { resource: ['channel'], operation: ['getTop'] } },
+		displayOptions: { show: { resource: ['channel'], operation: ['getMany'] } },
 		routing: { send: { type: 'query', property: 'country' } },
 	},
 	{
@@ -104,16 +127,50 @@ export const channelDescription: INodeProperties[] = [
 		],
 		default: 'recommended',
 		description: 'Which of the lists of the country to get',
-		displayOptions: { show: { resource: ['channel'], operation: ['getTop'] } },
+		displayOptions: { show: { resource: ['channel'], operation: ['getMany'] } },
 		routing: { send: { type: 'query', property: 'view' } },
 	},
+	{
+		displayName: 'Return All',
+		name: 'returnAll',
+		type: 'boolean',
+		default: false,
+		description: 'Whether to return all results or only up to a given limit',
+		displayOptions: { show: { resource: ['channel'], operation: ['getMany', 'search'] } },
+	},
+	{
+		displayName: 'Limit',
+		name: 'limit',
+		type: 'number',
+		typeOptions: { minValue: 1 },
+		default: 50,
+		description: 'Max number of results to return',
+		displayOptions: {
+			show: { resource: ['channel'], operation: ['getMany', 'search'], returnAll: [false] },
+		},
+		// The API answers with the whole list, so it is cut here.
+		routing: {
+			output: { postReceive: [{ type: 'limit', properties: { maxResults: '={{ $value }}' } }] },
+		},
+	},
+	{
+		displayName: 'Limit',
+		name: 'limit',
+		type: 'number',
+		typeOptions: { minValue: 1, maxValue: 300 },
+		default: 50,
+		description: 'Max number of results to return',
+		displayOptions: { show: { resource: ['channel'], operation: ['getPosts'] } },
+		routing: { send: { type: 'query', property: 'count' } },
+	},
+	...outputParameters({ resource: ['channel'], operation: ['getPosts'] }, POST_FIELDS),
 	{
 		displayName: 'Options',
 		name: 'options',
 		type: 'collection',
 		placeholder: 'Add option',
 		default: {},
-		displayOptions: { show: { resource: ['channel'], operation: ['getTop', 'search'] } },
+		displayOptions: { show: { resource: ['channel'], operation: ['getMany', 'search'] } },
 		options: [
 			{
 				displayName: 'Category',
